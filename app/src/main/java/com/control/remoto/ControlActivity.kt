@@ -13,9 +13,12 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import com.control.remoto.core.Command
 import com.control.remoto.core.Device
 import com.control.remoto.core.Kind
+import com.control.remoto.core.Scanner
+import kotlin.concurrent.thread
 
 /** El control de un equipo: toque envía, toque largo edita. */
 class ControlActivity : Activity() {
@@ -49,8 +52,31 @@ class ControlActivity : Activity() {
         root.addView(TextView(this).apply { text = "Mantén presionado un botón para editarlo." })
         root.addView(button("+ Agregar botón") { edit(null) })
         root.addView(button("Datos del equipo") { editDevice(device) { Store.save(); render() } })
+        root.addView(button("Probar conexión") { diagnose() })
         root.addView(button("Eliminar equipo") { confirmDelete() })
         screen(root)
+    }
+
+    /** Muestra qué puertos responden en la IP del equipo. */
+    private fun diagnose() {
+        if (device.host.isBlank()) {
+            Toast.makeText(this, "Falta la IP del equipo", Toast.LENGTH_LONG).show()
+            return
+        }
+        val progress = AlertDialog.Builder(this).setMessage("Probando ${device.host}…").setCancelable(false).show()
+        thread {
+            val open = Scanner.openPorts(device.host)
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                progress.dismiss()
+                val text = if (open.isEmpty())
+                    "No respondió ningún puerto común en ${device.host}. Revisa que el equipo esté encendido, " +
+                        "que la IP sea la correcta y que el teléfono esté en la misma red Wi-Fi."
+                else "Puertos abiertos en ${device.host}:\n\n" + open.joinToString("\n") +
+                    (if (device.port > 0) "\n\nEste equipo está configurado con el puerto ${device.port}." else "")
+                AlertDialog.Builder(this).setTitle("Resultado").setMessage(text).setPositiveButton("Aceptar", null).show()
+            }
+        }
     }
 
     private fun confirmDelete() {

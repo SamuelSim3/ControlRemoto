@@ -68,7 +68,13 @@ object Store {
                     ir.transmit(signal.frequency, signal.pattern)
                 } else sender.send(device, command)
             } catch (e: Exception) {
-                main.post { Toast.makeText(app, e.message ?: "No se pudo enviar", Toast.LENGTH_LONG).show() }
+                val text = when (e) {
+                    is java.net.SocketTimeoutException, is java.net.ConnectException, is java.net.NoRouteToHostException ->
+                        "Sin respuesta de ${device.host}:${device.port}. Revisa que esté encendido y la IP y el puerto " +
+                            "(Probar conexión en la pantalla del equipo)."
+                    else -> e.message ?: "No se pudo enviar"
+                }
+                main.post { Toast.makeText(app, text, Toast.LENGTH_LONG).show() }
             }
         }
     }

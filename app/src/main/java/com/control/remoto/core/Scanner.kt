@@ -55,8 +55,29 @@ object Scanner {
         return null
     }
 
-    private fun open(ip: String, port: Int) = runCatching {
-        Socket().use { it.connect(InetSocketAddress(ip, port), 300) }
+    private val known = listOf(
+        22 to "SSH", 23 to "Telnet", 80 to "HTTP (página web)", 135 to "Windows (RPC)", 443 to "HTTPS",
+        445 to "Windows (archivos compartidos)", 1515 to "Samsung MDC", 3000 to "LG webOS",
+        3001 to "LG webOS (seguro)", 3389 to "Escritorio remoto de Windows", 4352 to "PJLink",
+        4664 to "MAXHUB serie CMA", 5555 to "Android (ADB)", 5900 to "VNC", 8001 to "Samsung TV",
+        8002 to "Samsung TV (seguro)", 8080 to "HTTP alterno", 9761 to "LG comercial",
+        10090 to "MAXHUB API HTTP", 20060 to "Sony Bravia", 52323 to "Sony Bravia"
+    )
+
+    /** Puertos abiertos de un equipo, con su significado más probable. */
+    fun openPorts(ip: String): List<String> {
+        val pool = Executors.newFixedThreadPool(16)
+        try {
+            return pool.invokeAll(known.map { (port, name) ->
+                Callable { if (open(ip, port, 800)) "$port  $name" else null }
+            }).mapNotNull { it.get() }
+        } finally {
+            pool.shutdown()
+        }
+    }
+
+    private fun open(ip: String, port: Int, timeout: Int = 300) = runCatching {
+        Socket().use { it.connect(InetSocketAddress(ip, port), timeout) }
     }.isSuccess
 
     private fun isSony(ip: String) = runCatching {

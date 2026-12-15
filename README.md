@@ -32,6 +32,10 @@ Las tramas vienen del protocolo de IFP V6, que indica que encender y apagar solo
 Si por red no responden, usa "Pantalla no/sí", o un convertidor RS-232 a IP (9600, 8N1) y cambia IP y puerto.
 El volumen es por nivel fijo; edita el botón para otros valores.
 
+## Probar conexión
+Dentro de un equipo, "Probar conexión" revisa unos 20 puertos comunes de su IP y dice cuáles responden.
+Sirve para saber si la IP es la del panel o la de una computadora (OPS) y qué puerto usar.
+
 ## Buscar en la red
 "Buscar en la red" revisa las direcciones de la misma subred (máscara /24) y sugiere el tipo por el puerto abierto.
 Los equipos deben estar encendidos. La MAC no se detecta: captúrala si quieres encender por red.
