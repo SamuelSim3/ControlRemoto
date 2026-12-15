@@ -1,0 +1,5 @@
+{
+  "name": "Control Remoto",
+  "description": "Control remoto universal por red (IP) e infrarrojos (IR) para televisores, pantallas comerciales y proyectores.",
+  "requestFramePermissions": []
+}

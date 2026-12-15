@@ -1,5 +1,4 @@
-.gradle/
-build/
-local.properties
-.idea/
-*.apk
+node_modules/
+dist/
+.env
+.DS_Store
