@@ -65,11 +65,11 @@ object Scanner {
     )
 
     /** Puertos abiertos de un equipo, con su significado más probable. */
-    fun openPorts(ip: String): List<String> {
+    fun openPorts(ip: String): List<Pair<Int, String>> {
         val pool = Executors.newFixedThreadPool(16)
         try {
             return pool.invokeAll(known.map { (port, name) ->
-                Callable { if (open(ip, port, 800)) "$port  $name" else null }
+                Callable { if (open(ip, port, 800)) port to name else null }
             }).mapNotNull { it.get() }
         } finally {
             pool.shutdown()

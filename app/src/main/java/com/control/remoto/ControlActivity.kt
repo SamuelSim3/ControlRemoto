@@ -72,8 +72,10 @@ class ControlActivity : Activity() {
                 val text = if (open.isEmpty())
                     "No respondió ningún puerto común en ${device.host}. Revisa que el equipo esté encendido, " +
                         "que la IP sea la correcta y que el teléfono esté en la misma red Wi-Fi."
-                else "Puertos abiertos en ${device.host}:\n\n" + open.joinToString("\n") +
-                    (if (device.port > 0) "\n\nEste equipo está configurado con el puerto ${device.port}." else "")
+                else "Puertos abiertos en ${device.host}:\n\n" + open.joinToString("\n") { "${it.first}  ${it.second}" } +
+                    (if (device.port > 0 && open.none { it.first == device.port })
+                        "\n\nEl puerto configurado (${device.port}) NO responde. Edita el equipo o crea uno nuevo con el puerto que corresponda a tu pantalla."
+                    else if (device.port > 0) "\n\nEl puerto configurado (${device.port}) sí responde." else "")
                 AlertDialog.Builder(this).setTitle("Resultado").setMessage(text).setPositiveButton("Aceptar", null).show()
             }
         }

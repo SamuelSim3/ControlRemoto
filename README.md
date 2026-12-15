@@ -30,6 +30,7 @@ El teléfono y los equipos deben estar en la misma red. Conviene fijar la IP de 
 Prueba en este orden: Silencio/Sonido, Vol 20/40, HDMI 1, Pantalla no/sí y al final Apagar/Encender.
 Las tramas vienen del protocolo de IFP V6, que indica que encender y apagar solo funcionan por RS-232.
 Si por red no responden, usa "Pantalla no/sí", o un convertidor RS-232 a IP (9600, 8N1) y cambia IP y puerto.
+Los botones TCP muestran en pantalla la respuesta del equipo (o "no respondió"), útil para confirmar el protocolo.
 El volumen es por nivel fijo; edita el botón para otros valores.
 
 ## Probar conexión

@@ -66,7 +66,14 @@ object Store {
                     check(ir != null && ir.hasIrEmitter()) { "Este teléfono no tiene emisor IR" }
                     val signal = Ir.build(command.kind, command.data)
                     ir.transmit(signal.frequency, signal.pattern)
-                } else sender.send(device, command)
+                } else {
+                    sender.send(device, command)
+                    if (command.kind in listOf(Kind.TCP_TEXT, Kind.TCP_HEX, Kind.SAMSUNG_MDC)) {
+                        val reply = sender.lastReply
+                        val text = if (reply.isEmpty()) "Enviado. El equipo no respondió." else "Respuesta: $reply"
+                        main.post { Toast.makeText(app, text, Toast.LENGTH_LONG).show() }
+                    }
+                }
             } catch (e: Exception) {
                 val text = when (e) {
                     is java.net.SocketTimeoutException, is java.net.ConnectException, is java.net.NoRouteToHostException ->

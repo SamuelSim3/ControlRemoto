@@ -18,11 +18,15 @@ class Sender(private val changed: () -> Unit) {
     private var lg: Pair<String, LgWebOs>? = null
     private var lastUse = 0L
 
+    /** Respuesta del último comando TCP (texto o hex), vacía si el equipo no contestó. */
+    @Volatile var lastReply = ""
+
     fun send(device: Device, command: Command) {
         if (command.kind != Kind.WOL) require(device.host.isNotBlank()) { "Falta la IP del equipo" }
         // Tras un rato sin uso la TV puede haber cortado la conexión: se abre otra.
         if (System.currentTimeMillis() - lastUse > 30_000) close()
         lastUse = System.currentTimeMillis()
+        lastReply = ""
         val data = command.data
         when (command.kind) {
             Kind.TCP_TEXT -> tcp(device, Codec.unescape(data))
@@ -84,11 +88,19 @@ class Sender(private val changed: () -> Unit) {
         it.getOutputStream().write(bytes)
         it.getOutputStream().flush()
         // Muchos equipos descartan el comando si se cierra antes de que respondan.
-        it.soTimeout = 500
+        it.soTimeout = 1000
         val buffer = ByteArray(64)
         val count = runCatching { it.getInputStream().read(buffer) }.getOrDefault(-1)
+        lastReply = if (count > 0) show(buffer, count) else ""
         // MAXHUB contesta "401-" cuando rechaza un comando.
         if (count > 0 && String(buffer, 0, count) == "401-\r") throw IOException("La pantalla rechazó el comando")
+    }
+
+    private fun show(buffer: ByteArray, count: Int): String {
+        val bytes = buffer.copyOf(count)
+        return if (bytes.all { val v = it.toInt() and 0xFF; v in 32..126 || v == 13 || v == 10 })
+            String(bytes).replace("\r", "\\r").replace("\n", "\\n")
+        else bytes.joinToString(" ") { "%02X".format(it) }
     }
 
     private fun udp(host: String, port: Int, bytes: ByteArray) = DatagramSocket().use {
